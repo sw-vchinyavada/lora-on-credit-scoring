@@ -50,12 +50,12 @@ def load_german_credit(
         with zipfile.ZipFile(zip_path, 'r') as z:
             z.extractall(data_dir)
         for f in data_dir.rglob("*"):
-            if f.is_file() and "german.data-numeric" in f.name:
+            if f.is_file() and "german.data-numeric" in f.name and f.resolve() != numeric_path.resolve():
                 shutil.copy(f, numeric_path)
                 break
         if not numeric_path.exists():
             for f in data_dir.rglob("*numeric*"):
-                if f.is_file() and f.suffix != ".zip":
+                if f.is_file() and f.suffix != ".zip" and f.resolve() != numeric_path.resolve():
                     shutil.copy(f, numeric_path)
                     break
         if zip_path.exists():

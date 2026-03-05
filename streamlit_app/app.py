@@ -130,8 +130,15 @@ elif page == "📈 Live Prediction":
             try:
                 from src.data import load_dataset, DataPreprocessor
                 import numpy as np
-                df = load_dataset("german_credit")
                 prep = DataPreprocessor.load(str(models_dir / "preprocessor.pkl"))
+                # Load dataset that matches the preprocessor (trained on German Credit vs Zimbabwe)
+                if prep.feature_columns_ and prep.feature_columns_[0].startswith("attr_"):
+                    df = load_dataset("german_credit")
+                else:
+                    zimbabwe_path = Path("data/synthetic/zimbabwe_alternative_data.csv")
+                    if not zimbabwe_path.exists():
+                        zimbabwe_path = Path("data/synthetic/zimbabwe_alternative_train.csv")
+                    df = load_dataset(str(zimbabwe_path)) if zimbabwe_path.exists() else load_dataset("german_credit")
                 idx = st.number_input("Sample index (0-999)", 0, min(999, len(df)-1), 0)
                 sample = df[[c for c in prep.feature_columns_ if c in df.columns]].iloc[idx:idx+1]
                 X_scaled = prep.transform(sample)
@@ -150,20 +157,16 @@ elif page == "📈 Live Prediction":
                     from src.models import LoRACreditScorer
                     lora = LoRACreditScorer.load_pretrained(str(models_dir / "lora" / "best_model.pt"))
                     proba = lora.predict_proba_numpy(X_scaled)[0]
-                
-                score = int(850 - proba * 550)
-                risk = "Low" if proba < 0.3 else "Medium" if proba < 0.6 else "High"
-                
-                st.metric("Default Probability", f"{proba:.1%}")
-                st.metric("Credit Score (0-850)", score)
-                st.metric("Risk Category", risk)
-                
-                st.progress(proba)
-                st.caption("Higher bar = higher default risk")
-                
-            except Exception as e:
-                st.warning(f"Load models first: `python scripts/train_all.py`")
-                st.code(str(e))
+                    score = int(850 - proba * 550)
+                    risk = "Low" if proba < 0.3 else "Medium" if proba < 0.6 else "High"
+                    st.metric("Default Probability", f"{proba:.1%}")
+                    st.metric("Credit Score (0-850)", score)
+                    st.metric("Risk Category", risk)
+                    st.progress(float(proba))
+                    st.caption("Higher bar = higher default risk")
+                except Exception as e:
+                    st.warning(f"Load models first: `python scripts/train_all.py`")
+                    st.code(str(e))
     else:
         st.info("Run training first: `python scripts/train_all.py --data-path german_credit`")
 
