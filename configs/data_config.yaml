@@ -1,0 +1,20 @@
+# LoRA Credit Scoring - Data Configuration
+
+# Dataset options: "german_credit" (UCI) or "zimbabwe_synthetic"
+default_dataset: "german_credit"
+
+# German Credit (UCI - Real Dataset)
+german_credit:
+  url: "clear
+  "
+  # 20 numerical features after one-hot encoding ~24 cols
+  target_column: "class"
+  positive_class: 2  # Bad credit = positive (default risk)
+  negative_class: 1  # Good credit
+
+# Zimbabwe Synthetic (Alternative Data)
+zimbabwe_synthetic:
+  num_customers: 5000
+  months_history: 6
+  providers: ["EcoCash", "OneMoney", "Innbucks"]
+  locations: ["Harare", "Bulawayo", "Chitungwiza", "Mutare", "Gweru"]

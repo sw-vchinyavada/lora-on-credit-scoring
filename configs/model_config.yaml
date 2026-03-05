@@ -1,0 +1,41 @@
+# LoRA Credit Scoring - Model Configuration
+# Reference: Hu et al. (2021) LoRA Paper
+
+lora:
+  # Base model from Hugging Face Hub (lightweight, fast for demo)
+  base_model_name: "distilbert-base-uncased"
+  # LoRA hyperparameters
+  rank: 8          # Low-rank dimension (r in paper)
+  alpha: 16        # Scaling factor (typically 2x rank)
+  dropout: 0.1
+  target_modules: ["q_proj", "v_proj"]  # Query and Value projections
+  bias: "none"
+  task_type: "sequence_classification"
+  # Model dimensions
+  hidden_dim: 768
+  num_labels: 2    # Binary: good/bad credit
+
+# Feature dimensions (German Credit has 24 numerical after encoding)
+data:
+  num_numerical_features: 24
+  max_seq_length: 1   # Tabular as single "token"
+
+# Baseline models
+baseline:
+  logistic_regression:
+    C: 1.0
+    max_iter: 2000
+    solver: "lbfgs"
+    class_weight: "balanced"
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 5
+    random_state: 42
+  xgboost:
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
